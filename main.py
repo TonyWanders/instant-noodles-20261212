@@ -99,6 +99,10 @@ def write_entry(output_path, entry):
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
             handle.write(entry)
+        # mkstemp makes the file owner-only (0600); the grader reads
+        # entry.txt as a different user, so make it world-readable
+        # before the rename or the output counts as unreadable.
+        os.chmod(temp_name, 0o644)
         os.replace(temp_name, output_path)
     except BaseException:
         try:

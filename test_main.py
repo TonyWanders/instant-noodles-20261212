@@ -60,6 +60,15 @@ class OutputTests(unittest.TestCase):
             self.assertEqual(target.read_bytes(), EXPECTED.encode("utf-8"))
             self.assertEqual(os.listdir(target.parent), ["entry.txt"])
 
+    def test_entry_is_readable_by_other_users(self):
+        # The grader reads entry.txt as a different user than the one
+        # running main.py; an owner-only file fails as unreadable.
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "entry.txt"
+            main.main([str(target)], environ={})
+            mode = target.stat().st_mode
+            self.assertEqual(mode & 0o444, 0o444)
+
     def test_rerun_overwrites_deterministically(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "entry.txt"
